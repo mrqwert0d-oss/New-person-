@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شخصية جديدة</title>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --card: #141826;
+      --text: #f3f5fb;
+      --muted: #9aa3b8;
+      --accent: #6c7cff;
+      --border: rgba(255,255,255,0.1);
+      --mood-bg: #171c30;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+    }
+    .start-screen {
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+    }
+    .btn {
+      border: 0;
+      border-radius: 16px;
+      padding: 14px 24px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      box-shadow: 0 10px 30px rgba(108,124,255,0.35);
+      transition: transform 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      box-shadow: none;
+      font-size: 13px;
+      padding: 10px 14px;
+    }
+    .key-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    input {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0d101a;
+      color: var(--text);
+      padding: 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    .toast {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #ffd166;
+      text-align: center;
+      min-height: 20px;
+    }
+    .stage {
+      border-radius: 20px;
+      background: var(--mood-bg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--border);
+      transition: background 0.35s ease;
+    }
+    .topbar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .profile {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .bond-bar {
+      height: 5px;
+      width: 100%;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .bond-fill {
+      height: 100%;
+      width: 10%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+    .chat {
+      margin-top: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg {
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 88%;
+    }
+    .msg.user { align-self: flex-start; background: rgba(108,124,255,0.25); }
+    .msg.bot { align-self: flex-end; background: rgba(255,255,255,0.08); }
+    .composer {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .hidden { display: none !important; }
+    .thinking .eye { animation: blink 0.8s infinite alternate; }
+    @keyframes blink { from { transform: scaleY(1); } to { transform: scaleY(0.2); } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="startScreen" class="start-screen">
+      <button id="newCharBtn" class="btn">شخصية جديدة</button>
+      <div id="keyBox" class="key-box hidden">
+        <input id="apiKeyInput" type="password" placeholder="الصق مفتاح Gemini API هنا" />
+        <button id="saveKeyBtn" class="btn btn-ghost">حفظ المفتاح</button>
+      </div>
+      <div id="toast" class="toast"></div>
+    </div>
+
+    <div id="mainScreen" class="hidden">
+      <div class="topbar">
+        <button id="nextCharBtn" class="btn btn-ghost">شخصية جديدة</button>
+        <button id="muteBtn" class="btn btn-ghost">الصوت: شغال</button>
+      </div>
+
+      <div id="stage" class="stage" style="margin-top:10px;">
+        <svg id="avatar" width="140" height="140" viewBox="0 0 140 140">
+          <circle id="faceCircle" cx="70" cy="70" r="52" fill="#ffd5b8" />
+          <g id="eyes">
+            <circle class="eye" cx="50" cy="62" r="6" fill="#181c2b" />
+            <circle class="eye" cx="90" cy="62" r="6" fill="#181c2b" />
+          </g>
+          <path id="mouth" d="M 50 90 Q 70 104 90 90" stroke="#181c2b" stroke-width="5" fill="none" stroke-linecap="round" />
+        </svg>
+        <div id="moodLabel" style="font-size:13px;color:var(--muted);">المزاج: هادي</div>
+      </div>
+
+      <div id="profile" class="profile"></div>
+      <div class="chat" id="chat"></div>
+
+      <div class="composer">
+        <input id="msgInput" type="text" placeholder="اتكلم مع الشخصية..." />
+        <button id="micBtn" class="btn btn-ghost" title="مايك">🎤</button>
+        <button id="sendBtn" class="btn btn-ghost">إرسال</button>
+      </div>
+      <div id="mainToast" class="toast"></div>
+    </div>
+  </div>
+
+  <script>
+    const KEY_STORAGE = "gemini_char_api_key_v2";
+    const MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+
+    let apiKey = localStorage.getItem(KEY_STORAGE) || "";
+    let character = null;
+    let history = [];
+    let bond = 10;
+    let muted = false;
+
+    const startScreen = document.getElementById("startScreen");
+    const mainScreen = document.getElementById("mainScreen");
+    const keyBox = document.getElementById("keyBox");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const saveKeyBtn = document.getElementById("saveKeyBtn");
+    const newCharBtn = document.getElementById("newCharBtn");
+    const nextCharBtn = document.getElementById("nextCharBtn");
+    const muteBtn = document.getElementById("muteBtn");
+    const profileEl = document.getElementById("profile");
+    const chatEl = document.getElementById("chat");
+    const msgInput = document.getElementById("msgInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const micBtn = document.getElementById("micBtn");
+    const toastEl = document.getElementById("toast");
+    const mainToastEl = document.getElementById("mainToast");
+    const avatarEl = document.getElementById("avatar");
+    const faceCircle = document.getElementById("faceCircle");
+    const mouthEl = document.getElementById("mouth");
+    const moodLabel = document.getElementById("moodLabel");
+    const stageEl = document.getElementById("stage");
+
+    function showKeyIfNeeded(message = "") {
+      keyBox.classList.toggle("hidden", Boolean(apiKey));
+      toastEl.textContent = message;
+    }
+
+    function setMood(mood) {
+      const map = {
+        "مبسوط": { bg: "#17332b", face: "#ffe3c2", mouth: "M 48 86 Q 70 112 92 86", pitch: 1.15, rate: 1.05 },
+        "متضايق": { bg: "#2e1a24", face: "#e5b8a6", mouth: "M 50 102 Q 70 84 90 102", pitch: 0.85, rate: 0.92 },
+        "متحمس": { bg: "#312415", face: "#ffd9a0", mouth: "M 46 84 Q 70 120 94 84", pitch: 1.28, rate: 1.18 },
+        "هادي": { bg: "#171c30", face: "#ffd5b8", mouth: "M 52 93 Q 70 99 88 93", pitch: 1.0, rate: 0.98 }
+      };
+      const cfg = map[mood] || map["هادي"];
+      stageEl.style.setProperty("--mood-bg", cfg.bg);
+      faceCircle.setAttribute("fill", cfg.face);
+      mouthEl.setAttribute("d", cfg.mouth);
+      moodLabel.textContent = "المزاج: " + (map[mood] ? mood : "هادي");
+      return cfg;
+    }
+
+    function speak(text, mood) {
+      if (muted || !("speechSynthesis" in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ar-SA";
+      const cfg = setMood(mood);
+      u.pitch = cfg.pitch;
+      u.rate = cfg.rate;
+      window.speechSynthesis.speak(u);
+    }
+
+    function parseJsonLoose(raw) {
+      const cleaned = raw.replace(/```json|```/gi, "").trim();
+      const match = cleaned.match(/\{[\s\S]*\}/);
+      return JSON.parse(match ? match[0] : cleaned);
+    }
+
+    async function callGemini(promptText, useHistory = false) {
+      const cleanKey = (apiKey || "").trim();
+      if (!cleanKey) throw new Error("NO_KEY");
+
+      let lastErr = "تعذر الاتصال";
+      for (const model of MODELS) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+        const contents = useHistory && history.length
+          ? [...history, { role: "user", parts: [{ text: promptText }] }]
+          : [{ role: "user", parts: [{ text: promptText }] }];
+
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          if (text) return text;
+        }
+        const status = res.status;
+        const apiMsg = data?.error?.message || "";
+        if (status === 400 || status === 403 || /API_KEY_INVALID|API key/i.test(apiMsg)) {
+          throw new Error("INVALID_KEY");
+        }
+        lastErr = `خطأ ${status}`;
+      }
+      throw new Error(lastErr);
+    }
+
+    function handleKeyError(shortMsg) {
+      localStorage.removeItem(KEY_STORAGE);
+      apiKey = "";
+      mainScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+      showKeyIfNeeded(shortMsg);
+    }
+
+    async function createCharacter() {
+      toastEl.textContent = "جاري توليد الشخصية...";
+      avatarEl.classList.add("thinking");
+      try {
+        const raw = await callGemini(
+          'أنشئ شخصية عربية خيالية جديدة بصيغة JSON فقط بدون أي نص إضافي بالمفاتيح التالية: name, gender (ولد أو بنت), age, traits, dialect, greeting, mood (مبسوط أو متضايق أو متحمس أو هادي).',
+          false
+        );
+        character = parseJsonLoose(raw);
+        history = [];
+        bond = 10;
+        chatEl.innerHTML = "";
+        mainToastEl.textContent = "";
+
+        profileEl.innerHTML = `
+          <div><strong>الاسم:</strong> ${character.name || "شخصية"} (${character.gender || "—"}، ${character.age || "—"} سنة)</div>
+          <div><strong>الصفات:</strong> ${character.traits || "—"}</div>
+          <div><strong>أسلوب الكلام:</strong> ${character.dialect || "عامي خفيف"}</div>
+          <div class="bond-bar"><div id="bondFill" class="bond-fill" style="width:${bond}%"></div></div>
+        `;
+
+        startScreen.classList.add("hidden");
+        mainScreen.classList.remove("hidden");
+        const mood = character.mood || "هادي";
+        setMood(mood);
+        const hello = character.greeting || "أهلاً بك!";
+        addMsg("bot", hello);
+        history.push({ role: "model", parts: [{ text: hello }] });
+        speak(hello, mood);
+      } catch (err) {
+        if (err.message === "NO_KEY") {
+          showKeyIfNeeded("اكتب مفتاح Gemini أولاً.");
+        } else if (err.message === "INVALID_KEY") {
+          handleKeyError("المفتاح اترفض، أدخل مفتاحاً صحيحاً.");
+        } else {
+          showKeyIfNeeded("فشل التوليد: " + err.message);
+        }
+      } finally {
+        avatarEl.classList.remove("thinking");
+      }
+    }
+
+    function addMsg(role, text) {
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.textContent = text;
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const text = msgInput.value.trim();
+      if (!text || !character) return;
+      msgInput.value = "";
+      addMsg("user", text);
+
+      avatarEl.classList.add("thinking");
+      mainToastEl.textContent = "";
+      try {
+        const systemHint = `أنت شخصية اسمها ${character.name}، ${character.gender}، عمرك ${character.age}، صفاتك: ${character.traits}، لهجتك: ${character.dialect}. رد بصيغة JSON فقط: {"reply":"ردك","mood":"مبسوط أو متضايق أو متحمس أو هادي"}`;
+        const raw = await callGemini(systemHint + "\nالمستخدم قال: " + text, true);
+        const parsed = parseJsonLoose(raw);
+        const reply = parsed.reply || "تمام.";
+        const mood = parsed.mood || "هادي";
+
+        history.push({ role: "user", parts: [{ text }] });
+        history.push({ role: "model", parts: [{ text: reply }] });
+        bond = Math.min(100, bond + 6);
+        const bondFill = document.getElementById("bondFill");
+        if (bondFill) bondFill.style.width = bond + "%";
+
+        addMsg("bot", reply);
+        setMood(mood);
+        speak(reply, mood);
+      } catch (err) {
+        if (err.message === "INVALID_KEY") {
+          handleKeyError("المفتاح اترفض، أدخل مفتاحاً صحيحاً.");
+        } else {
+          mainToastEl.textContent = "تعذر الرد: " + err.message;
+        }
+      } finally {
+        avatarEl.classList.remove("thinking");
+      }
+    }
+
+    saveKeyBtn.addEventListener("click", () => {
+      const val = apiKeyInput.value.trim();
+      if (!val) {
+        toastEl.textContent = "أدخل المفتاح أولاً.";
+        return;
+      }
+      apiKey = val;
+      localStorage.setItem(KEY_STORAGE, apiKey);
+      keyBox.classList.add("hidden");
+      toastEl.textContent = "تم حفظ المفتاح بنجاح.";
+    });
+
+    newCharBtn.addEventListener("click", () => {
+      if (!apiKey) {
+        showKeyIfNeeded("أدخل مفتاح Gemini أولاً.");
+        return;
+      }
+      createCharacter();
+    });
+
+    nextCharBtn.addEventListener("click", createCharacter);
+    sendBtn.addEventListener("click", sendMessage);
+    msgInput.addEventListener("keydown", (e) => { if (e.key === "Enter") sendMessage(); });
+
+    muteBtn.addEventListener("click", () => {
+      muted = !muted;
+      if (muted && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      muteBtn.textContent = muted ? "الصوت: مكتوم" : "الصوت: شغال";
+    });
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      const rec = new SpeechRec();
+      rec.lang = "ar-EG";
+      rec.onresult = (e) => {
+        msgInput.value = e.results[0][0].transcript;
+        sendMessage();
+      };
+      micBtn.addEventListener("click", () => rec.start());
+    } else {
+      micBtn.classList.add("hidden");
+    }
+
+    showKeyIfNeeded();
+  </script>
+</body>
+</html>
